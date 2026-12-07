@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Expense Tracker</title>
+  <style>
+    :root {
+      --blue: #6CB4EE;
+      --blue-hover: #56A4E6;
+      --blue-soft: #EBF5FD;
+      --blue-border: #B9DCFA;
+
+      --mint: #00FA9A;
+      --mint-hover: #00E08A;
+      --mint-soft: #E6FFF5;
+      --mint-border: #8FF5CC;
+      --mint-text: #066B45;
+
+      --bg: #F3F8FC;
+      --surface: #FFFFFF;
+      --surface-subtle: #F7FBFE;
+      --border: #D9E8F5;
+      --border-strong: #BCD8F0;
+
+      --ink: #0B2239;
+      --ink-secondary: #34526E;
+      --muted: #5C7994;
+
+      --danger: #C62828;
+      --danger-soft: #FFF1F1;
+      --danger-border: #F5C2C2;
+
+      --radius-sm: 7px;
+      --radius-md: 10px;
+      --radius-lg: 13px;
+      --shadow-sm: 0 2px 8px rgba(11, 34, 57, 0.05);
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 24px 20px 44px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--blue-hover);
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--mint);
+      border: 2px solid var(--surface);
+    }
+
+    .brand-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mint);
+      border: 1px solid #0AA86B;
+      display: inline-block;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 6px 4px 11px;
+    }
+
+    .control-group label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .control-group input[type="date"] {
+      border: none;
+      background: transparent;
+      padding: 4px 6px;
+      height: auto;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .control-group input[type="date"]:focus {
+      box-shadow: none;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    /* Inputs & Buttons */
+    input, select, button {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      height: 40px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(108, 180, 238, 0.32);
+    }
+
+    .btn {
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+    }
+
+    .btn-primary {
+      height: 40px;
+      background: var(--blue);
+      border-color: var(--blue-hover);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 0 18px;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+      border-color: var(--blue-hover);
+    }
+
+    .btn-mint {
+      background: var(--mint);
+      border-color: #00DC88;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .btn-mint:hover {
+      background: var(--mint-hover);
+      border-color: #00C97B;
+    }
+
+    .btn-icon-only {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      font-size: 19px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .btn-small {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .btn-danger {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--surface);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+
+    .kpi-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--blue-soft);
+      transition: background 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+    }
+
+    .kpi-card.active {
+      background: var(--blue-soft);
+      border: 2px solid var(--blue);
+    }
+
+    .kpi-card.active::before {
+      background: var(--mint);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-card.active .kpi-label {
+      color: var(--ink);
+    }
+
+    .kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kpi-card.active .kpi-icon {
+      background: var(--blue);
+      border-color: var(--blue-hover);
+      color: var(--ink);
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      margin-top: 10px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+    }
+
+    .kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .kpi-card.active .kpi-sub {
+      color: var(--ink-secondary);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-pill {
+      width: 4px;
+      height: 20px;
+      border-radius: 4px;
+      background: var(--mint);
+      border: 1px solid #00C97B;
+      flex-shrink: 0;
+    }
+
+    .title-pill.blue {
+      background: var(--blue);
+      border-color: var(--blue-hover);
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+
+    .card-subtitle {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Entry Form */
+    .entry-form {
+      display: grid;
+      grid-template-columns: 160px 220px 165px 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--ink-secondary);
+    }
+
+    .cat-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cat-row select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .amount-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      pointer-events: none;
+    }
+
+    .amount-wrap input {
+      width: 100%;
+      padding-left: 28px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .new-cat-bar {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--mint-soft);
+      border: 1px solid var(--mint-border);
+      border-radius: 9px;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .new-cat-bar.open {
+      display: flex;
+    }
+
+    .new-cat-bar input[type="color"] {
+      height: 38px;
+      width: 44px;
+      padding: 3px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    /* Charts Section */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 18px;
+    }
+
+    .pie-layout {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .pie-canvas-box {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      flex-shrink: 0;
+    }
+
+    .legend-list {
+      flex: 1;
+      min-width: 175px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 225px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .legend-pct {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-left: 3px;
+    }
+
+    .legend-val {
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border-left: 3px solid var(--mint);
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      z-index: 999;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(11, 34, 57, 0.22);
+    }
+
+    /* Table */
+    .table-tools {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      padding-left: 34px;
+      width: 215px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid #E6F0F8;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr {
+      transition: background 0.12s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--blue-soft);
+    }
+
+    th {
+      background: var(--surface-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    td.date-col {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    td.note-col {
+      color: var(--ink-secondary);
+    }
+
+    td.amount-col, th.amount-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .action-group {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 14px;
+      font-size: 14px;
+    }
+
+    .legend-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .legend-list::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 6px;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .entry-form { grid-template-columns: 1fr 1fr; }
+      .form-actions { grid-column: 1 / -1; }
+      .divider-v { display: none; }
+    }
+
+    @media (max-width: 580px) {
+      body { padding: 14px 12px 28px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .entry-form { grid-template-columns: 1fr; }
+      .search-box input { width: 100%; }
+      .table-tools { width: 100%; }
+      .table-tools > * { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <path d="M16 12h.01"></path>
+            <path d="M2 10h20"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Daily Expense Tracker</h1>
+          <div class="brand-badge">
+            <span class="live-dot"></span>
+            <span>100% OFFLINE &bull; LOCAL SQLITE (expenses.db)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="control-group">
+          <label for="refDate">Date</label>
+          <input type="date" id="refDate" />
+          <button class="btn btn-small btn-mint" id="todayBtn" type="button">Today</button>
+        </div>
+        <span class="divider-v" aria-hidden="true"></span>
+        <a href="/api/export/csv" class="btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Export CSV
+        </a>
+        <a href="/api/export/json" class="btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          Backup JSON
+        </a>
+      </div>
+    </header>
+
+    <!-- 4 Period Summary Cards -->
+    <section class="kpi-grid" aria-label="Expense Summaries">
+      <button class="kpi-card" data-period="daily" type="button">
+        <div class="kpi-top">
+          <div class="kpi-label">Daily</div>
+          <div class="kpi-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpiDaily">₹0.00</div>
+        <div class="kpi-sub">Selected date total</div>
+      </button>
+
+      <button class="kpi-card" data-period="weekly" type="button">
+        <div class="kpi-top">
+          <div class="kpi-label">Weekly</div>
+          <div class="kpi-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpiWeekly">₹0.00</div>
+        <div class="kpi-sub">Mon – Sun total</div>
+      </button>
+
+      <button class="kpi-card active" data-period="monthly" type="button">
+        <div class="kpi-top">
+          <div class="kpi-label">Monthly</div>
+          <div class="kpi-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"></path>
+              <rect x="7" y="10" width="3" height="7"></rect>
+              <rect x="12" y="6" width="3" height="11"></rect>
+              <rect x="17" y="13" width="3" height="4"></rect>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpiMonthly">₹0.00</div>
+        <div class="kpi-sub">Selected month total</div>
+      </button>
+
+      <button class="kpi-card" data-period="yearly" type="button">
+        <div class="kpi-top">
+          <div class="kpi-label">Yearly</div>
+          <div class="kpi-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpiYearly">₹0.00</div>
+        <div class="kpi-sub">Selected year total</div>
+      </button>
+    </section>
+
+    <!-- Add / Edit Expense -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="title-pill blue" aria-hidden="true"></span>
+          <div>
+            <div class="card-title" id="formTitle">Naya Expense Add Karein</div>
+            <div class="card-subtitle">Har entry seedha aapke local database mein auto-save hoti hai</div>
+          </div>
+        </div>
+      </div>
+
+      <form id="expenseForm" class="entry-form">
+        <input type="hidden" id="editId" value="" />
+
+        <div class="field">
+          <label for="expDate">Date</label>
+          <input type="date" id="expDate" required />
+        </div>
+
+        <div class="field">
+          <label for="expCategory">Category</label>
+          <div class="cat-row">
+            <select id="expCategory" required></select>
+            <button type="button" class="btn btn-mint btn-icon-only" id="toggleCatBtn" title="Nayi Category Add Karein">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="expAmount">Amount</label>
+          <div class="amount-wrap">
+            <span class="currency-prefix">₹</span>
+            <input type="number" id="expAmount" step="0.01" min="0.01" placeholder="250" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="expNote">Note (Optional)</label>
+          <input type="text" id="expNote" placeholder="e.g. Metro recharge, Dinner, Book" />
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="saveBtn">Add Expense</button>
+          <button type="button" class="btn" id="cancelEditBtn" style="display:none;height:40px;">Cancel</button>
+        </div>
+      </form>
+
+      <div id="newCatBar" class="new-cat-bar">
+        <span style="font-size:12.5px;font-family:var(--font-mono);font-weight:700;color:var(--ink);">NAYI CATEGORY:</span>
+        <input type="text" id="newCatName" placeholder="e.g. Health, Rent, Recharge" style="flex:1;min-width:180px;max-width:260px;" />
+        <input type="color" id="newCatColor" value="#6CB4EE" title="Category Color" />
+        <button type="button" class="btn btn-primary" id="saveCatBtn" style="height:38px;">Save Category</button>
+      </div>
+      <div class="status-msg" id="statusMsg"></div>
+    </section>
+
+    <!-- Visualizations -->
+    <section class="charts-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="title-pill" aria-hidden="true"></span>
+            <div>
+              <div class="card-title" id="pieTitle">Category Breakdown</div>
+              <div class="card-subtitle">Hover karke exact amount aur % dekhein</div>
+            </div>
+          </div>
+        </div>
+        <div class="pie-layout">
+          <div class="pie-canvas-box">
+            <canvas id="pieCanvas" width="220" height="220"></canvas>
+          </div>
+          <div class="legend-list" id="pieLegend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="title-pill blue" aria-hidden="true"></span>
+            <div>
+              <div class="card-title" id="trendTitle">Spending Trend</div>
+              <div class="card-subtitle">Bar + trend line over selected timeframe</div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="trendCanvas" style="width:100%;height:235px;display:block;"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Expense History Table -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="title-pill" aria-hidden="true"></span>
+          <div>
+            <div class="card-title" id="historyTitle">Expense History</div>
+            <div class="card-subtitle">Selected period ki saari entries</div>
+          </div>
+        </div>
+        <div class="table-tools">
+          <select id="filterCategory" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+          </select>
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchNote" placeholder="Search note or category..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Note</th>
+              <th class="amount-col">Amount</th>
+              <th style="text-align:right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="tooltip" id="chartTooltip"></div>
+
+  <script>
+    let activePeriod = "monthly";
+    let currentDashboard = null;
+    let pieSlices = [];
+    let trendBars = [];
+
+    function getLocalToday() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatINR(val) {
+      const num = Number(val || 0);
+      return "₹" + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showStatus(msg, isError = false) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      el.style.color = isError ? "var(--danger)" : "var(--mint-text)";
+      if (msg) {
+        setTimeout(() => {
+          if (el.textContent === msg) el.textContent = "";
+        }, 3000);
+      }
+    }
+
+    function drawRoundedTopRect(ctx, x, y, w, h, radius) {
+      const r = Math.min(radius, w / 2, h);
+      ctx.beginPath();
+      ctx.moveTo(x, y + h);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    async function loadCategories(selectName = null) {
+      const res = await fetch("/api/categories");
+      const cats = await res.json();
+
+      const expSel = document.getElementById("expCategory");
+      const filterSel = document.getElementById("filterCategory");
+      const prevExp = selectName || expSel.value;
+      const prevFilter = filterSel.value || "all";
+
+      expSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join("");
+      filterSel.innerHTML = `<option value="all">All Categories</option>` +
+        cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join("");
+
+      if (prevExp && cats.some(c => c.name === prevExp)) expSel.value = prevExp;
+      if (prevFilter === "all" || cats.some(c => c.name === prevFilter)) filterSel.value = prevFilter;
+    }
+
+    async function loadDashboard() {
+      const refDate = document.getElementById("refDate").value || getLocalToday();
+      const category = document.getElementById("filterCategory").value || "all";
+
+      const params = new URLSearchParams({ period: activePeriod, ref_date: refDate, category });
+      const res = await fetch(`/api/dashboard?${params.toString()}`);
+      currentDashboard = await res.json();
+
+      document.getElementById("kpiDaily").textContent = formatINR(currentDashboard.summary.daily);
+      document.getElementById("kpiWeekly").textContent = formatINR(currentDashboard.summary.weekly);
+      document.getElementById("kpiMonthly").textContent = formatINR(currentDashboard.summary.monthly);
+      document.getElementById("kpiYearly").textContent = formatINR(currentDashboard.summary.yearly);
+
+      document.getElementById("pieTitle").textContent = `Category Split (${currentDashboard.period_label})`;
+      document.getElementById("trendTitle").textContent = currentDashboard.trend_title;
+      document.getElementById("historyTitle").textContent = `Expenses — ${currentDashboard.period_label} (${currentDashboard.expenses.length})`;
+
+      drawPieChart(currentDashboard.category_breakdown);
+      drawTrendChart(currentDashboard.trend);
+      renderTable();
+    }
+
+    function drawPieChart(items) {
+      const canvas = document.getElementById("pieCanvas");
+      const dpr = window.devicePixelRatio || 1;
+      const size = 220;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      canvas.style.width = size + "px";
+      canvas.style.height = size + "px";
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      const legend = document.getElementById("pieLegend");
+      pieSlices = [];
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const outerR = 98;
+      const innerR = 60;
+
+      if (!items || items.length === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, (outerR + innerR) / 2, 0, Math.PI * 2);
+        ctx.strokeStyle = "#E1EFFB";
+        ctx.lineWidth = outerR - innerR;
+        ctx.stroke();
+
+        ctx.fillStyle = "#5C7994";
+        ctx.font = "600 13px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("No Data", cx, cy);
+
+        legend.innerHTML = `<div class="empty-state" style="padding:12px;">Is period mein koi expense nahi hai.</div>`;
+        return;
+      }
+
+      const grandTotal = items.reduce((s, x) => s + x.total, 0);
+      let startAngle = -Math.PI / 2;
+
+      items.forEach(item => {
+        const sliceAngle = (item.total / grandTotal) * Math.PI * 2;
+        const endAngle = startAngle + sliceAngle;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, startAngle, endAngle);
+        ctx.arc(cx, cy, innerR, endAngle, startAngle, true);
+        ctx.closePath();
+        ctx.fillStyle = item.color;
+        ctx.fill();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        pieSlices.push({ startAngle, endAngle, item, cx, cy, innerR, outerR });
+        startAngle = endAngle;
+      });
+
+      ctx.fillStyle = "#5C7994";
+      ctx.font = "600 10.5px ui-monospace, Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("TOTAL", cx, cy - 10);
+
+      ctx.fillStyle = "#0B2239";
+      ctx.font = "700 14px Segoe UI, sans-serif";
+      ctx.fillText(formatINR(grandTotal).replace(".00", ""), cx, cy + 9);
+
+      legend.innerHTML = items.map(item => `
+        <div class="legend-item">
+          <div class="legend-left">
+            <span class="dot" style="background:${escapeHtml(item.color)}"></span>
+            <span class="legend-name">${escapeHtml(item.category)} <span class="legend-pct">${item.percentage}%</span></span>
+          </div>
+          <span class="legend-val">${formatINR(item.total)}</span>
+        </div>
+      `).join("");
+    }
+
+    function drawTrendChart(points) {
+      const canvas = document.getElementById("trendCanvas");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(300, Math.floor(rect.width));
+      const height = 235;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      trendBars = [];
+      if (!points || points.length === 0) return;
+
+      const pad = { top: 18, right: 16, bottom: 32, left: 62 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      const maxVal = Math.max(...points.map(p => p.total), 100);
+      const niceMax = Math.ceil(maxVal / 100) * 100;
+
+      // Dashed horizontal grid lines & Y labels
+      ctx.fillStyle = "#5C7994";
+      ctx.font = "11px ui-monospace, Consolas, monospace";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const val = (niceMax / steps) * i;
+        const y = pad.top + plotH - (val / niceMax) * plotH;
+
+        ctx.save();
+        ctx.strokeStyle = i === 0 ? "#BCD8F0" : "#E5F1FA";
+        if (i > 0) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.stroke();
+        ctx.restore();
+
+        const label = val >= 1000 ? `₹${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}k` : `₹${Math.round(val)}`;
+        ctx.fillText(label, pad.left - 10, y);
+      }
+
+      const slotW = plotW / points.length;
+      const barW = Math.max(5, Math.min(34, slotW * 0.56));
+
+      // Solid matte #6CB4EE bars with rounded top corners
+      points.forEach((pt, idx) => {
+        const barH = (pt.total / niceMax) * plotH;
+        const x = pad.left + idx * slotW + (slotW - barW) / 2;
+        const y = pad.top + plotH - barH;
+
+        if (pt.total > 0) {
+          ctx.fillStyle = "#6CB4EE";
+          drawRoundedTopRect(ctx, x, y, barW, Math.max(barH, 3), 5);
+        } else {
+          ctx.fillStyle = "#E1EFFB";
+          ctx.fillRect(x, pad.top + plotH - 2, barW, 2);
+        }
+
+        trendBars.push({
+          slotX: pad.left + idx * slotW,
+          slotW,
+          cx: pad.left + idx * slotW + slotW / 2,
+          y,
+          item: pt
+        });
+
+        const showStep = points.length > 15 ? 2 : 1;
+        if (idx % showStep === 0 || idx === points.length - 1) {
+          ctx.fillStyle = "#5C7994";
+          ctx.font = "11px ui-monospace, Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(pt.label, pad.left + idx * slotW + slotW / 2, pad.top + plotH + 10);
+        }
+      });
+
+      // Crisp navy trend line paired with #00FA9A accent dots
+      ctx.beginPath();
+      ctx.strokeStyle = "#0B2239";
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      trendBars.forEach((b, idx) => {
+        if (idx === 0) ctx.moveTo(b.cx, b.y);
+        else ctx.lineTo(b.cx, b.y);
+      });
+      ctx.stroke();
+
+      trendBars.forEach(b => {
+        if (b.item.total > 0) {
+          ctx.beginPath();
+          ctx.arc(b.cx, b.y, 4.4, 0, Math.PI * 2);
+          ctx.fillStyle = "#00FA9A";
+          ctx.fill();
+          ctx.strokeStyle = "#0B2239";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("expenseTableBody");
+      const search = (document.getElementById("searchNote").value || "").trim().toLowerCase();
+      const list = (currentDashboard?.expenses || []).filter(item =>
+        !search || (item.note || "").toLowerCase().includes(search) || item.category.toLowerCase().includes(search)
+      );
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Koi matching expense entry nahi mili.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(item => `
+        <tr>
+          <td class="date-col">${escapeHtml(item.date)}</td>
+          <td>
+            <span class="cat-badge">
+              <span class="dot" style="background:${escapeHtml(item.color)}"></span>
+              ${escapeHtml(item.category)}
+            </span>
+          </td>
+          <td class="note-col">${escapeHtml(item.note || "—")}</td>
+          <td class="amount-col">${formatINR(item.amount)}</td>
+          <td style="text-align:right;white-space:nowrap;">
+            <div class="action-group">
+              <button class="btn btn-small" type="button" onclick="startEdit(${item.id})">Edit</button>
+              <button class="btn btn-danger" type="button" onclick="deleteExpense(${item.id})">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function startEdit(id) {
+      const item = (currentDashboard?.expenses || []).find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("editId").value = item.id;
+      document.getElementById("expDate").value = item.date;
+      document.getElementById("expCategory").value = item.category;
+      document.getElementById("expAmount").value = item.amount;
+      document.getElementById("expNote").value = item.note || "";
+      document.getElementById("formTitle").textContent = "Expense Edit Karein";
+      document.getElementById("saveBtn").textContent = "Update Expense";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetForm() {
+      document.getElementById("editId").value = "";
+      document.getElementById("expDate").value = document.getElementById("refDate").value || getLocalToday();
+      document.getElementById("expAmount").value = "";
+      document.getElementById("expNote").value = "";
+      document.getElementById("formTitle").textContent = "Naya Expense Add Karein";
+      document.getElementById("saveBtn").textContent = "Add Expense";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    async function deleteExpense(id) {
+      if (!confirm("Kya aap is expense ko delete karna chahte hain?")) return;
+      await fetch(`/api/expenses/${id}`, { method: "DELETE" });
+      showStatus("Expense delete ho gaya.");
+      await loadDashboard();
+    }
+
+    // Tooltip handling for Pie and Trend charts
+    const tooltip = document.getElementById("chartTooltip");
+
+    document.getElementById("pieCanvas").addEventListener("mousemove", e => {
+      const rect = e.target.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      let hit = null;
+      for (const s of pieSlices) {
+        const dx = x - s.cx;
+        const dy = y - s.cy;
+        const r = Math.hypot(dx, dy);
+        if (r >= s.innerR && r <= s.outerR) {
+          let angle = Math.atan2(dy, dx);
+          if (angle < -Math.PI / 2) angle += Math.PI * 2;
+          if (angle >= s.startAngle && angle <= s.endAngle) {
+            hit = s.item;
+            break;
+          }
+        }
+      }
+
+      if (hit) {
+        tooltip.style.display = "block";
+        tooltip.style.left = (e.clientX + 12) + "px";
+        tooltip.style.top = (e.clientY - 32) + "px";
+        tooltip.textContent = `${hit.category}: ${formatINR(hit.total)} (${hit.percentage}%)`;
+      } else {
+        tooltip.style.display = "none";
+      }
+    });
+
+    document.getElementById("pieCanvas").addEventListener("mouseleave", () => {
+      tooltip.style.display = "none";
+    });
+
+    document.getElementById("trendCanvas").addEventListener("mousemove", e => {
+      const rect = e.target.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const hit = trendBars.find(b => x >= b.slotX && x <= b.slotX + b.slotW);
+      if (hit) {
+        tooltip.style.display = "block";
+        tooltip.style.left = (e.clientX + 12) + "px";
+        tooltip.style.top = (e.clientY - 32) + "px";
+        tooltip.textContent = `${hit.item.full}: ${formatINR(hit.item.total)}`;
+      } else {
+        tooltip.style.display = "none";
+      }
+    });
+
+    document.getElementById("trendCanvas").addEventListener("mouseleave", () => {
+      tooltip.style.display = "none";
+    });
+
+    // Event Listeners
+    document.querySelectorAll(".kpi-card").forEach(card => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".kpi-card").forEach(c => c.classList.remove("active"));
+        card.classList.add("active");
+        activePeriod = card.dataset.period;
+        loadDashboard();
+      });
+    });
+
+    document.getElementById("refDate").addEventListener("change", () => {
+      if (!document.getElementById("editId").value) {
+        document.getElementById("expDate").value = document.getElementById("refDate").value;
+      }
+      loadDashboard();
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      const today = getLocalToday();
+      document.getElementById("refDate").value = today;
+      if (!document.getElementById("editId").value) {
+        document.getElementById("expDate").value = today;
+      }
+      loadDashboard();
+    });
+
+    document.getElementById("filterCategory").addEventListener("change", loadDashboard);
+    document.getElementById("searchNote").addEventListener("input", renderTable);
+    document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+    document.getElementById("toggleCatBtn").addEventListener("click", () => {
+      document.getElementById("newCatBar").classList.toggle("open");
+    });
+
+    document.getElementById("saveCatBtn").addEventListener("click", async () => {
+      const name = document.getElementById("newCatName").value.trim();
+      const color = document.getElementById("newCatColor").value;
+      if (!name) return showStatus("Category ka naam likhein.", true);
+
+      const res = await fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, color })
+      });
+      const data = await res.json();
+      if (!res.ok) return showStatus(data.error || "Category add nahi ho payi.", true);
+
+      document.getElementById("newCatName").value = "";
+      document.getElementById("newCatBar").classList.remove("open");
+      await loadCategories(data.name);
+      showStatus(`Category "${data.name}" add ho gayi.`);
+    });
+
+    document.getElementById("expenseForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const payload = {
+        date: document.getElementById("expDate").value,
+        category: document.getElementById("expCategory").value,
+        amount: document.getElementById("expAmount").value,
+        note: document.getElementById("expNote").value.trim()
+      };
+
+      const url = editId ? `/api/expenses/${editId}` : "/api/expenses";
+      const method = editId ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) return showStatus(data.error || "Save karte waqt error aaya.", true);
+
+      resetForm();
+      showStatus(editId ? "Expense update ho gaya." : "Expense locally save ho gaya.");
+      await loadDashboard();
+    });
+
+    window.addEventListener("resize", () => {
+      if (currentDashboard) drawTrendChart(currentDashboard.trend);
+    });
+
+    // Init
+    (async function init() {
+      const today = getLocalToday();
+      document.getElementById("refDate").value = today;
+      document.getElementById("expDate").value = today;
+      await loadCategories();
+      await loadDashboard();
+    })();
+  </script>
+</body>
+</html>
